@@ -70,6 +70,7 @@
 	- [XLINK](libs/xlink/xlink.md)
 - [Wii U]()
 	- [GX2](libs/wiiu/gx2.md)
+		- [Tiling](libs/wiiu/gx2/tiling.md)
 - [Switch]()
 	- [Binary](libs/switch/binary.md)
 	- [BDF](libs/switch/bdf.md)

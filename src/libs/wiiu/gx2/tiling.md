@@ -1,0 +1,141 @@
+## [GX2](../gx2.md) > Tiling
+
+<style>
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 10px;
+    }
+
+    .grid figure {
+        width: 100%;
+        display: block;
+		margin: 0;
+		text-align: center;
+    }
+
+	.grid figure img {
+        width: 100%;
+    }
+</style>
+
+Textures are divided into blocks that are stored in a specific order so that the GPU can access the pixels in the most efficient way. The pixels within a block can also be reordered.
+
+The tile mode of a texture defines how the blocks are ordered. This is quite complicated.
+
+In GX2, the tile mode is based on internals of the AMD R600 GPU. Code that works with textures and is able to convert between tile modes can be found in AMD's open source [addrlib](https://github.com/decaf-emu/addrlib) library.
+
+> **Note:** when a surface uses block compression, such as BC1, tiling treats each block as if it were a single pixel.
+
+## Tile Mode List
+The following table shows the tile modes that are available in GX2 and the corresponding addrlib mode:
+
+| GX2 | Addrlib |
+| --- | --- |
+| [`GX2_TILE_MODE_DEFAULT`](#default-tile-mode) | Not applicable |
+| [`GX2_TILE_MODE_LINEAR_ALIGNED`](#linear-aligned) | `ADDR_TM_LINEAR_ALIGNED` |
+| [`GX2_TILE_MODE_TILED_1D_THIN1`](#tiled-1d-thin) | `ADDR_TM_1D_TILED_THIN1` |
+| [`GX2_TILE_MODE_TILED_1D_THICK`](#tiled-1d-thick) | `ADDR_TM_1D_TILED_THICK` |
+| [`GX2_TILE_MODE_TILED_2D_THIN1`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN1` |
+| [`GX2_TILE_MODE_TILED_2D_THIN2`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN2` |
+| [`GX2_TILE_MODE_TILED_2D_THIN4`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN4` |
+| `GX2_TILE_MODE_TILED_2D_THICK` | `ADDR_TM_2D_TILED_THICK` |
+| `GX2_TILE_MODE_TILED_2B_THIN1` | `ADDR_TM_2B_TILED_THIN1` |
+| `GX2_TILE_MODE_TILED_2B_THIN2` | `ADDR_TM_2B_TILED_THIN2` |
+| `GX2_TILE_MODE_TILED_2B_THIN4` | `ADDR_TM_2B_TILED_THIN4` |
+| `GX2_TILE_MODE_TILED_2B_THICK` | `ADDR_TM_2B_TILED_THICK` |
+| `GX2_TILE_MODE_TILED_3D_THIN1` | `ADDR_TM_3D_TILED_THIN1` |
+| `GX2_TILE_MODE_TILED_3D_THICK` | `ADDR_TM_3D_TILED_THICK` |
+| `GX2_TILE_MODE_TILED_3B_THIN1` | `ADDR_TM_3B_TILED_THIN1` |
+| `GX2_TILE_MODE_TILED_3B_THICK` | `ADDR_TM_3B_TILED_THICK` |
+| [`GX2_TILE_MODE_LINEAR_SPECIAL`](#linear-special) | Unsupported |
+
+These tile modes are further described in the following sections.
+
+## Default Tile Mode
+`GX2_TILE_MODE_DEFAULT` is not a real tile mode. Instead, it means that a default tile mode is chosen based on the dimension, usage flags and AA mode of the surface.
+
+When `GX2_TILE_MODE_DEFAULT` is used, the tile mode of the surface is automatically updated when `GX2CalcSurfaceSizeAndAlignment` is called.
+
+The following algorithm can be used to derive the default tile mode for a given surface:
+
+```c
+GX2TileMode default_tile_mode(GX2Surface *surface) {
+	bool is_depth_buffer = surface->use & GX2_SURFACE_USE_DEPTH_BUFFER;
+	bool is_color_buffer = surface->use & GX2_SURFACE_USE_COLOR_BUFFER;
+	
+	if (
+        surface->dim == GX2_SURFACE_DIM_TEXTURE_1D &&
+        surface->aa == GX2_AA_MODE_1X &&
+        !is_depth_buffer
+    ) {
+		return GX2_TILE_MODE_LINEAR_ALIGNED;
+	}
+	
+	if (surface->dim == GX2_SURFACE_DIM_TEXTURE_3D && !is_color_buffer) {
+		return GX2_TILE_MODE_TILED_2D_THICK;
+	}
+
+	return GX2_TILE_MODE_TILED_2D_THIN1;
+}
+```
+
+## Linear Special
+The `GX2_TILE_MODE_LINEAR_SPECIAL` mode is not supported by the GPU. In this mode, textures are stored without tiling, and without padding between rows. This is how one would intuitively store an image, if performance were no concern.
+
+## Linear Aligned
+The `GX2_TILE_MODE_LINEAR_ALIGNED` mode also stores textures without tiling. However, the number of pixels in each rows must be a multiple of 64, and the number of bytes in each row must be a multiple of 256. If the original image does not meet these requirements, additional pixels are added to each row until the alignment requirements are met.
+
+The image data must also be aligned to a multiple of 256 bytes in memory.
+
+## Tiled 1D Thin
+This tile mode divides the surface into groups of 8x8 pixels, called micro tiles. The pixels within each micro tile are reordered, depending on the bytes per pixel attribute of the surface format. If the original image does not contain a multiple of 8 pixels in each direction, padding pixels are added until its width and height are a multiple of 8.
+
+The following pictures show the order in which the pixels of a micro tile are stored in the image data.
+
+If a cell contains the value \\(n\\), the block or pixel at that location is stored at the \\(n\\)-th position in the image data of the micro tile.
+
+<div class="grid">
+	<figure>
+    	<img src="tiling/micro_tile_8bit.svg">
+		<figcaption>1 byte per pixel</figcaption>
+	</figure>
+	<figure>
+		<img src="tiling/micro_tile_16bit.svg">
+		<figcaption>2 bytes per pixel</figcaption>
+	</figure>
+	<figure>
+		<img src="tiling/micro_tile_32bit.svg">
+		<figcaption>4 bytes per pixel</figcaption>
+	</figure>
+	<figure>
+		<img src="tiling/micro_tile_64bit.svg">
+		<figcaption>8 bytes per pixel</figcaption>
+	</figure>
+	<figure>
+		<img src="tiling/micro_tile_128bit.svg">
+		<figcaption>16 bytes per pixel</figcaption>
+	</figure>
+</div>
+
+The micro tiles themselves are simply stored in consecutive order in the image data.
+
+## Tiled 1D Thick
+This tile mode is the same as [Tiled 1D Thin](#tiled-1d-thin), except it uses three-dimensional micro tiles. Each micro tile contains 8x8x4 pixels.
+
+The pixels in each slice of the micro tile are ordered in the same way as for [Tiled 1D Thin](#tiled-1d-thin). The 4 slices of each micro tile are stored in consecutive order, right after each other.
+
+For example, the image data starts with the micro tile at coordinates \\((0, 0, 0)\\) up to \\((7, 7, 3)\\). Next, it contains the micro tile at coordinates \\((8, 0, 0)\\) up to \\((15, 7, 3)\\). After all micro tiles in the first 4 slices of the texture are stored, the image data contains the micro tiles for \\(z\\)-coordinates 4 to 7, and so on.
+
+## Tiled 2D Thin
+This tile mode uses [Tiled 1D Thin](#tiled-1d-thin) to divide the texture into micro tiles. Then, the micro tiles are grouped into macro tiles. Every macro tile contains 8 micro tiles. The shape of each micro tile depends on the tile mode. The digit at the end of each tile mode name specifies the aspect ratio:
+
+| Mode | Shape |
+| --- | --- |
+| `THIN1` | 4x2 micro tiles |
+| `THIN2` | 2x4 micro tiles |
+| `THIN4` | 1x8 micro tiles |
+
+Next, 8 streams are built. Every stream contains the micro tiles that are stored at a particular location in a macro tile. Which location of a micro tile in a macro tile is assigned to a particular stream depends on various factors.
+
+All streams are divided into chunks of 256 bytes, which are stored in the image data interleaved.

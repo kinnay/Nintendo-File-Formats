@@ -309,7 +309,7 @@ This structure is only used internally and always cleared in files.
 | `0x820` | `GX2_SURFACE_FORMAT_FLOAT_R16_G16_B16_A16` |
 | `0x823` | `GX2_SURFACE_FORMAT_FLOAT_R32_G32_B32_A32` |
 
-A good description of BCn compression can be found [here](https://www.reedbeta.com/blog/understanding-bcn-texture-compression-formats).
+An excellent description of BCn compression can be found [here](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression) and [here](https://www.reedbeta.com/blog/understanding-bcn-texture-compression-formats).
 
 ## GX2AAMode
 | Value | Description |
@@ -351,6 +351,8 @@ This is a bitfield.
 | 14 | `GX2_TILE_MODE_TILED_3B_THIN1` |
 | 15 | `GX2_TILE_MODE_TILED_3B_THICK` |
 | 16 | `GX2_TILE_MODE_LINEAR_SPECIAL` |
+
+The tile modes are explained [here](gx2/tiling.md).
 
 ## GX2ShaderMode
 | Value | Description |
