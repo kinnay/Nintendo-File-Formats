@@ -39,7 +39,7 @@ The following table shows the tile modes that are available in GX2 and the corre
 | [`GX2_TILE_MODE_TILED_2D_THIN1`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN1` |
 | [`GX2_TILE_MODE_TILED_2D_THIN2`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN2` |
 | [`GX2_TILE_MODE_TILED_2D_THIN4`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN4` |
-| `GX2_TILE_MODE_TILED_2D_THICK` | `ADDR_TM_2D_TILED_THICK` |
+| [`GX2_TILE_MODE_TILED_2D_THICK`](#tiled-2d-thick) | `ADDR_TM_2D_TILED_THICK` |
 | `GX2_TILE_MODE_TILED_2B_THIN1` | `ADDR_TM_2B_TILED_THIN1` |
 | `GX2_TILE_MODE_TILED_2B_THIN2` | `ADDR_TM_2B_TILED_THIN2` |
 | `GX2_TILE_MODE_TILED_2B_THIN4` | `ADDR_TM_2B_TILED_THIN4` |
@@ -79,6 +79,8 @@ GX2TileMode default_tile_mode(GX2Surface *surface) {
 	return GX2_TILE_MODE_TILED_2D_THIN1;
 }
 ```
+
+> **Note:** color buffers and depth buffers are only used at runtime. Textures that are stored in a file have `GX2_SURFACE_USE_TEXTURE` set instead. The tile mode of 2D textures is almost always `GX2_TILE_MODE_TILED_2D_THIN1`.
 
 ## Linear Special
 The `GX2_TILE_MODE_LINEAR_SPECIAL` mode is not supported by the GPU. In this mode, textures are stored without tiling, and without padding between rows. This is how one would intuitively store an image, if performance were no concern.
@@ -127,8 +129,22 @@ The pixels in each slice of the micro tile are ordered in the same way as for [T
 
 For example, the image data starts with the micro tile at coordinates \\((0, 0, 0)\\) up to \\((7, 7, 3)\\). Next, it contains the micro tile at coordinates \\((8, 0, 0)\\) up to \\((15, 7, 3)\\). After all micro tiles in the first 4 slices of the texture are stored, the image data contains the micro tiles for \\(z\\)-coordinates 4 to 7, and so on.
 
+> **Notes:**
+> * Thick tile modes are designed for 3D surfaces.
+> * When a mipmap has less than 3 slices, the mipmap is encoded with [`THIN1`](#tiled-1d-thin) instead.
+
 ## Tiled 2D Thin
-This tile mode uses [Tiled 1D Thin](#tiled-1d-thin) to divide the texture into micro tiles. Then, the micro tiles are grouped into macro tiles. Every macro tile contains 8 micro tiles. The shape of each micro tile depends on the tile mode. The digit at the end of each tile mode name specifies the aspect ratio:
+This tile mode uses [Tiled 1D Thin](#tiled-1d-thin) to divide the texture into micro tiles.
+
+Next, 8 streams are built. Every micro tile is assigned to a stream, depending on its coordinates in the texture. For a simple 2D texture, the following image shows how micro tiles are assigned to streams:
+
+<img src="tiling/micro_tile_streams.svg" style="width: min(100%, 400px)">
+
+The stream index is then XORed with the [swizzle value](../gx2.md#swizzle-options).
+
+For 3D textures, the stream index is XORed with `(swizzle_value + 2 * z) % 8` instead, where `z` is the \\(z\\)-coordinate of the micro tile.
+
+Then, the micro tiles are grouped into macro tiles. Every macro tile contains 8 micro tiles. The shape of each macro tile depends on the tile mode. The digit at the end of each tile mode name specifies the aspect ratio:
 
 | Mode | Shape |
 | --- | --- |
@@ -136,6 +152,33 @@ This tile mode uses [Tiled 1D Thin](#tiled-1d-thin) to divide the texture into m
 | `THIN2` | 2x4 micro tiles |
 | `THIN4` | 1x8 micro tiles |
 
-Next, 8 streams are built. Every stream contains the micro tiles that are stored at a particular location in a macro tile. Which location of a micro tile in a macro tile is assigned to a particular stream depends on various factors.
+This is visualized in the following images:
+
+<div class="grid">
+	<figure>
+    	<img src="tiling/macro_tile_thin1.svg">
+		<figcaption>THIN1 (4 x 2)</figcaption>
+	</figure>
+	<figure>
+    	<img src="tiling/macro_tile_thin2.svg">
+		<figcaption>THIN2 (2 x 4)</figcaption>
+	</figure>
+	<figure>
+    	<img src="tiling/macro_tile_thin4.svg">
+		<figcaption>THIN4 (1 x 8)</figcaption>
+	</figure>
+</div>
+
+Notice that, regardless of the shape, every micro tile in a macro tile belongs to a different stream. The macro tile shape merely determines the order in which the micro tiles are written into the stream. Macro tiles are written into the stream from left to right.
 
 All streams are divided into chunks of 256 bytes, which are stored in the image data interleaved.
+
+> **Note:** when less than a certain number of macro tiles fit in a mipmap, that mipmap is encoded with [Tiled 1D Thin](#tiled-1d-thin) instead. In the vertial direction, at least one macro tile must fit in the mipmap. In the horizontal direction, at least \\(n\\) macro tiles must fit, where \\(n\\) is `max(1, 256 / bytes_per_micro_tile)`.
+
+## Tiled 2D Thick
+This is the same as [Tiled 2D Thin](#tiled-2d-thin) except the micro tiles are constructed using [Tiled 1D Thick](#tiled-1d-thick). The size of each macro tile is 4x2x1 micro tiles.
+
+> **Notes:**
+> * Thick tile modes are designed for 3D surfaces.
+> * When a mipmap has less than 3 slices, the mipmap is encoded with [`THIN1`](#tiled-2d-thin) instead.
+> * If less than a certain number of micro tiles fit in a mipmap, the tile mode is changed to [Tiled 1D Thick](#tiled-1d-thick). The threshold is the same as for [Tiled 2D Thin](#tiled-2d-thin).

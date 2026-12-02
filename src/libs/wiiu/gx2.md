@@ -49,10 +49,17 @@ Enums:
 | 0x28 | 4 | Mipmap size |
 | 0x2C | 4 | Mipmap data (pointer) |
 | 0x30 | 4 | [Tile mode](#gx2tilemode) |
-| 0x34 | 4 | Swizzle value |
+| 0x34 | 4 | [Swizzle options](#swizzle-options) |
 | 0x38 | 4 | Alignment |
 | 0x3C | 4 | Pitch |
 | 0x40 | 4 * 13 | Mip level offsets |
+
+### Swizzle Options
+This field contains the value `0x00XXYY00`.
+
+The meaning of the `XX` value is currently unknown.
+
+The `YY` value contains the swizzle value, which changes the behavior of certain [tile modes](gx2/tiling.md).
 
 ## GX2Texture
 A texture is similar to a surface, but contains additional fields that are passed to the shader.
