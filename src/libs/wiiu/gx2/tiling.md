@@ -19,13 +19,13 @@
     }
 </style>
 
-Textures are divided into blocks that are stored in a specific order so that the GPU can access the pixels in the most efficient way. The pixels within a block can also be reordered.
+Textures are divided into tiles that are stored in a specific order so that the GPU can access the pixels in the most efficient way. The pixels within a tile can also be reordered.
 
-The tile mode of a texture defines how the blocks are ordered. This is quite complicated.
+The tile mode of a texture defines how the tiles are ordered. This is quite complicated.
 
-In GX2, the tile mode is based on internals of the AMD R600 GPU. Code that works with textures and is able to convert between tile modes can be found in AMD's open source [addrlib](https://github.com/decaf-emu/addrlib) library.
+In GX2, the tile mode is based on internals of the AMD R700 GPU. Code that works with textures and is able to convert between tile modes can be found in AMD's open source [addrlib](https://github.com/decaf-emu/addrlib) library.
 
-> **Note:** when a surface uses block compression, such as BC1, tiling treats each block as if it were a single pixel.
+> **Note:** when a surface uses block compression, such as BC1, tiling treats each block as if it were a single pixel. On this page, an element is either a single pixel, or a block when block compression is used.
 
 ## Tile Mode List
 The following table shows the tile modes that are available in GX2 and the corresponding addrlib mode:
@@ -40,14 +40,14 @@ The following table shows the tile modes that are available in GX2 and the corre
 | [`GX2_TILE_MODE_TILED_2D_THIN2`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN2` |
 | [`GX2_TILE_MODE_TILED_2D_THIN4`](#tiled-2d-thin) | `ADDR_TM_2D_TILED_THIN4` |
 | [`GX2_TILE_MODE_TILED_2D_THICK`](#tiled-2d-thick) | `ADDR_TM_2D_TILED_THICK` |
-| `GX2_TILE_MODE_TILED_2B_THIN1` | `ADDR_TM_2B_TILED_THIN1` |
-| `GX2_TILE_MODE_TILED_2B_THIN2` | `ADDR_TM_2B_TILED_THIN2` |
-| `GX2_TILE_MODE_TILED_2B_THIN4` | `ADDR_TM_2B_TILED_THIN4` |
-| `GX2_TILE_MODE_TILED_2B_THICK` | `ADDR_TM_2B_TILED_THICK` |
-| `GX2_TILE_MODE_TILED_3D_THIN1` | `ADDR_TM_3D_TILED_THIN1` |
-| `GX2_TILE_MODE_TILED_3D_THICK` | `ADDR_TM_3D_TILED_THICK` |
-| `GX2_TILE_MODE_TILED_3B_THIN1` | `ADDR_TM_3B_TILED_THIN1` |
-| `GX2_TILE_MODE_TILED_3B_THICK` | `ADDR_TM_3B_TILED_THICK` |
+| [`GX2_TILE_MODE_TILED_2B_THIN1`](#tiled-2b-thin) | `ADDR_TM_2B_TILED_THIN1` |
+| [`GX2_TILE_MODE_TILED_2B_THIN2`](#tiled-2b-thin) | `ADDR_TM_2B_TILED_THIN2` |
+| [`GX2_TILE_MODE_TILED_2B_THIN4`](#tiled-2b-thin) | `ADDR_TM_2B_TILED_THIN4` |
+| [`GX2_TILE_MODE_TILED_2B_THICK`](#tiled-2b-thick) | `ADDR_TM_2B_TILED_THICK` |
+| [`GX2_TILE_MODE_TILED_3D_THIN1`](#tiled-3d3b-thinthick) | `ADDR_TM_3D_TILED_THIN1` |
+| [`GX2_TILE_MODE_TILED_3D_THICK`](#tiled-3d3b-thinthick) | `ADDR_TM_3D_TILED_THICK` |
+| [`GX2_TILE_MODE_TILED_3B_THIN1`](#tiled-3d3b-thinthick) | `ADDR_TM_3B_TILED_THIN1` |
+| [`GX2_TILE_MODE_TILED_3B_THICK`](#tiled-3d3b-thinthick) | `ADDR_TM_3B_TILED_THICK` |
 | [`GX2_TILE_MODE_LINEAR_SPECIAL`](#linear-special) | Unsupported |
 
 These tile modes are further described in the following sections.
@@ -86,39 +86,47 @@ GX2TileMode default_tile_mode(GX2Surface *surface) {
 The `GX2_TILE_MODE_LINEAR_SPECIAL` mode is not supported by the GPU. In this mode, textures are stored without tiling, and without padding between rows. This is how one would intuitively store an image, if performance were no concern.
 
 ## Linear Aligned
-The `GX2_TILE_MODE_LINEAR_ALIGNED` mode also stores textures without tiling. However, the number of pixels in each rows must be a multiple of 64, and the number of bytes in each row must be a multiple of 256. If the original image does not meet these requirements, additional pixels are added to each row until the alignment requirements are met.
+The `GX2_TILE_MODE_LINEAR_ALIGNED` mode also stores textures without tiling. However, the number of elements in each rows must be a multiple of 64, and the number of bytes in each row must be a multiple of 256. If the original image does not meet these requirements, additional elements are added to each row until the alignment requirements are met.
 
 The image data must also be aligned to a multiple of 256 bytes in memory.
 
 ## Tiled 1D Thin
-This tile mode divides the surface into groups of 8x8 pixels, called micro tiles. The pixels within each micro tile are reordered, depending on the bytes per pixel attribute of the surface format. If the original image does not contain a multiple of 8 pixels in each direction, padding pixels are added until its width and height are a multiple of 8.
+This tile mode divides the surface into groups of 8x8 elements, called micro tiles. The elements within each micro tile are reordered, depending on the bytes per element attribute of the surface format. If the original image does not contain a multiple of 8 elements in each direction, padding elements are added until its width and height are a multiple of 8.
 
-The following pictures show the order in which the pixels of a micro tile are stored in the image data.
-
-If a cell contains the value \\(n\\), the block or pixel at that location is stored at the \\(n\\)-th position in the image data of the micro tile.
+The following pictures show the order in which the elements of a micro tile are stored in the image data. The value in each cell in the images below indicates the offset at which this cell is stored in the image data.
 
 <div class="grid">
 	<figure>
     	<img src="tiling/micro_tile_8bit.svg">
-		<figcaption>1 byte per pixel</figcaption>
+		<figcaption>1 byte per element</figcaption>
 	</figure>
 	<figure>
 		<img src="tiling/micro_tile_16bit.svg">
-		<figcaption>2 bytes per pixel</figcaption>
+		<figcaption>2 bytes per element</figcaption>
 	</figure>
 	<figure>
 		<img src="tiling/micro_tile_32bit.svg">
-		<figcaption>4 bytes per pixel</figcaption>
+		<figcaption>4 bytes per element</figcaption>
 	</figure>
 	<figure>
 		<img src="tiling/micro_tile_64bit.svg">
-		<figcaption>8 bytes per pixel</figcaption>
+		<figcaption>8 bytes per element</figcaption>
 	</figure>
 	<figure>
 		<img src="tiling/micro_tile_128bit.svg">
-		<figcaption>16 bytes per pixel</figcaption>
+		<figcaption>16 bytes per element</figcaption>
 	</figure>
 </div>
+
+The following formulas can also be used to obtain the storage index from the element coordinates within a micro tile. Here, \\(x_0\\) refers to the least significant bit of the \\(x\\)-coordinate.
+
+| BPE | Element index |
+| --- | --- |
+| 1 | \\(y_2 y_0 y_1 x_2 x_1 x_0\\) |
+| 2 | \\(y_2 y_1 y_0 x_2 x_1 x_0\\) |
+| 4 | \\(y_2 y_1 x_2 y_0 x_1 x_0\\) |
+| 8 | \\(y_2 y_1 x_2 x_1 y_0 x_0\\) |
+| 16 | \\(y_2 y_1 x_2 x_1 x_0 y_0\\) |
 
 The micro tiles themselves are simply stored in consecutive order in the image data.
 
@@ -182,3 +190,22 @@ This is the same as [Tiled 2D Thin](#tiled-2d-thin) except the micro tiles are c
 > * Thick tile modes are designed for 3D surfaces.
 > * When a mipmap has less than 3 slices, the mipmap is encoded with [`THIN1`](#tiled-2d-thin) instead.
 > * If less than a certain number of micro tiles fit in a mipmap, the tile mode is changed to [Tiled 1D Thick](#tiled-1d-thick). The threshold is the same as for [Tiled 2D Thin](#tiled-2d-thin).
+
+## Tiled 2B Thin
+This tile mode is similar to [Tiled 2D Thin](#tiled-2d-thin). However, an addition XOR mask is applied to the stream index. This mask depends on various factors.
+
+TODO: investigate the details by reading the addrlib source code and document it.
+
+> **Note:** Tiled 2B Thin is only used in the base image and not in mipmaps. Mipmaps are encoded with [Tiled 2D Thin](#tiled-2d-thin) instead.
+
+## Tiled 2B Thick
+This is the same as [Tiled 2B Thin](#tiled-2b-thin) except the micro tiles are constructed using [Tiled 1D Thick](#tiled-1d-thick). The size of each macro tile is 4x2x1 micro tiles.
+
+> **Notes:**
+> * Thick tile modes are designed for 3D surfaces.
+> * When a mipmap has less than 3 slices, the mipmap is encoded with [`THIN1`](#tiled-2d-thin) instead.
+> * If less than a certain number of micro tiles fit in a mipmap, the tile mode is changed to [Tiled 1D Thick](#tiled-1d-thick). The threshold is the same as for [Tiled 2D Thin](#tiled-2d-thin).
+> * Tiled 2B Thick is only used in the base image and not in mipmaps. Mipmaps are encoded with [Tiled 2D Thick](#tiled-2d-thick) instead.
+
+## Tiled 3D/3B Thin/Thick
+These tile modes are the same as the 2D/2B tile modes. The only difference is that the \\(z\\)-coordinate of the micro tile is added to the swizzle value directly, instead of being multiplied by 2 first.

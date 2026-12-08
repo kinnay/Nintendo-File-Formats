@@ -134,7 +134,7 @@ The display flag enables `NVN_TEXTURE_FLAGS_DISPLAY`.
 | 4 | 1D array |
 | 5 | 2D array |
 | 6 | 2D MSAA |
-| 7 | 2D MSAA Array |
+| 7 | 2D MSAA array |
 | 8 | Cube map array |
 | 9 | Rectangle |
 
@@ -207,6 +207,8 @@ An excellent explanation of BC1 - BC5 compression can be found [here](https://le
 | --- | --- |
 | 0 | Tegra block linear |
 | 1 | Tegra pitch linear |
+
+The block linear tile mode is described [here](../switch/nvn.md).
 
 #### nn::gfx::ChannelMapping
 | Value | Description |

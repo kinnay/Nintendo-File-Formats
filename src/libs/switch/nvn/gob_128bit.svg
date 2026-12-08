@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="66" height="130" viewBox="0 0 66 130">
+<defs>
+</defs>
+<rect x="0" y="0" width="66" height="130" fill="gray" />
+<path d="M0,1 L66,1" stroke-width="2" stroke="white" />
+<path d="M0,17 L66,17" stroke-width="2" stroke="white" />
+<path d="M0,33 L66,33" stroke-width="2" stroke="white" />
+<path d="M0,49 L66,49" stroke-width="2" stroke="white" />
+<path d="M0,65 L66,65" stroke-width="2" stroke="white" />
+<path d="M0,81 L66,81" stroke-width="2" stroke="white" />
+<path d="M0,97 L66,97" stroke-width="2" stroke="white" />
+<path d="M0,113 L66,113" stroke-width="2" stroke="white" />
+<path d="M0,129 L66,129" stroke-width="2" stroke="white" />
+<path d="M1,0 L1,130" stroke-width="2" stroke="white" />
+<path d="M17,0 L17,130" stroke-width="2" stroke="white" />
+<path d="M33,0 L33,130" stroke-width="2" stroke="white" />
+<path d="M49,0 L49,130" stroke-width="2" stroke="white" />
+<path d="M65,0 L65,130" stroke-width="2" stroke="white" />
+<rect x="2" y="2" width="14" height="14" fill="#404040" />
+<text x="9" y="9" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">0</text>
+<rect x="18" y="2" width="14" height="14" fill="#808080" />
+<text x="25" y="9" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">32</text>
+<rect x="34" y="2" width="14" height="14" fill="#404040" />
+<text x="41" y="9" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">256</text>
+<rect x="50" y="2" width="14" height="14" fill="#808080" />
+<text x="57" y="9" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">288</text>
+<rect x="2" y="18" width="14" height="14" fill="#404040" />
+<text x="9" y="25" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">16</text>
+<rect x="18" y="18" width="14" height="14" fill="#808080" />
+<text x="25" y="25" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">48</text>
+<rect x="34" y="18" width="14" height="14" fill="#404040" />
+<text x="41" y="25" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">272</text>
+<rect x="50" y="18" width="14" height="14" fill="#808080" />
+<text x="57" y="25" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">304</text>
+<rect x="2" y="34" width="14" height="14" fill="#808080" />
+<text x="9" y="41" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">64</text>
+<rect x="18" y="34" width="14" height="14" fill="#404040" />
+<text x="25" y="41" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">96</text>
+<rect x="34" y="34" width="14" height="14" fill="#808080" />
+<text x="41" y="41" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">320</text>
+<rect x="50" y="34" width="14" height="14" fill="#404040" />
+<text x="57" y="41" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">352</text>
+<rect x="2" y="50" width="14" height="14" fill="#808080" />
+<text x="9" y="57" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">80</text>
+<rect x="18" y="50" width="14" height="14" fill="#404040" />
+<text x="25" y="57" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">112</text>
+<rect x="34" y="50" width="14" height="14" fill="#808080" />
+<text x="41" y="57" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">336</text>
+<rect x="50" y="50" width="14" height="14" fill="#404040" />
+<text x="57" y="57" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">368</text>
+<rect x="2" y="66" width="14" height="14" fill="#404040" />
+<text x="9" y="73" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">128</text>
+<rect x="18" y="66" width="14" height="14" fill="#808080" />
+<text x="25" y="73" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">160</text>
+<rect x="34" y="66" width="14" height="14" fill="#404040" />
+<text x="41" y="73" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">384</text>
+<rect x="50" y="66" width="14" height="14" fill="#808080" />
+<text x="57" y="73" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">416</text>
+<rect x="2" y="82" width="14" height="14" fill="#404040" />
+<text x="9" y="89" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">144</text>
+<rect x="18" y="82" width="14" height="14" fill="#808080" />
+<text x="25" y="89" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">176</text>
+<rect x="34" y="82" width="14" height="14" fill="#404040" />
+<text x="41" y="89" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">400</text>
+<rect x="50" y="82" width="14" height="14" fill="#808080" />
+<text x="57" y="89" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">432</text>
+<rect x="2" y="98" width="14" height="14" fill="#808080" />
+<text x="9" y="105" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">192</text>
+<rect x="18" y="98" width="14" height="14" fill="#404040" />
+<text x="25" y="105" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">224</text>
+<rect x="34" y="98" width="14" height="14" fill="#808080" />
+<text x="41" y="105" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">448</text>
+<rect x="50" y="98" width="14" height="14" fill="#404040" />
+<text x="57" y="105" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">480</text>
+<rect x="2" y="114" width="14" height="14" fill="#808080" />
+<text x="9" y="121" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">208</text>
+<rect x="18" y="114" width="14" height="14" fill="#404040" />
+<text x="25" y="121" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">240</text>
+<rect x="34" y="114" width="14" height="14" fill="#808080" />
+<text x="41" y="121" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">464</text>
+<rect x="50" y="114" width="14" height="14" fill="#404040" />
+<text x="57" y="121" font-size="8" fill="white" text-anchor="middle" dominant-baseline="mathematical">496</text>
+</svg>

@@ -12,18 +12,18 @@ Texture, model and material data can be compressed. The buffer has the following
 | Value | Algorithm |
 | --- | --- |
 | 0 | Not compressed |
-| 1 | [LZSS 8-bit](#lzss) |
-| 2 | [LZSS 16-bit](#lzss) |
-| 3 | [LZSS 32-bit](#lzss) |
-| 4 | LZSS 8-bit arithmetic |
-| 5 | LZSS 16-bit arithmetic |
-| 6 | LZSS 32-bit arithmetic |
+| 1 | [LZSS (8-bit)](#lzss) |
+| 2 | [LZSS (16-bit)](#lzss) |
+| 3 | [LZSS (32-bit)](#lzss) |
+| 4 | [Arithmetic](#arithmetic-coding) + [LZSS (8-bit)](#lzss) |
+| 5 | [Arithmetic](#arithmetic-coding) + [LZSS (16-bit)](#lzss) |
+| 6 | [Arithmetic](#arithmetic-coding) + [LZSS (32-bit)](#lzss) |
 | 7 | LZSS 8-bit 3-byte |
 | 8 | LZSS 16-bit 3-byte |
 | 9 | LZSS 32-bit 3-byte |
-| 10 | LZSS 8-bit 3-byte arithmetic |
-| 11 | LZSS 16-bit 3-byte arithmetic |
-| 12 | LZSS 32-bit 3-byte arithmetic |
+| 10 | [Arithmetic](#arithmetic-coding) + LZSS 8-bit 3-byte |
+| 11 | [Arithmetic](#arithmetic-coding) + LZSS 16-bit 3-byte |
+| 12 | [Arithmetic](#arithmetic-coding) + LZSS 32-bit 3-byte |
 | 13 | Zlib |
 
 ## LZSS
@@ -64,3 +64,6 @@ The output stream now contains the data `Time flies like an arrow, fruit flies l
 
 ### Implementation
 An implementation of the LZSS algorithm can be found [here](https://github.com/kinnay/ninty/blob/master/src/module_lzss.cpp).
+
+## Arithmetic Coding
+This compression algorithm is based on [arithmetic coding](https://en.wikipedia.org/wiki/Arithmetic_coding).

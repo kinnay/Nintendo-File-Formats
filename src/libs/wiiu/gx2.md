@@ -326,6 +326,10 @@ An excellent description of BCn compression can be found [here](https://learn.mi
 | 2 | `GX2_AA_MODE_4X` |
 | 3 | `GX2_AA_MODE_8X` |
 
+This value describes the number of samples that are stored per pixel.
+
+> **Note:** only 2D textures and 2D texture arrays support multisampling. Multisampled textures also cannot have any mipmaps.
+
 ## GX2SurfaceUse
 This is a bitfield.
 
