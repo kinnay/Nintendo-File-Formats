@@ -24,7 +24,7 @@ Pointers that are relocated are marked as such on this page.
 ### Texture Container Data
 | Offset | Size | Description |
 | --- | --- | --- |
-| 0x20 | 4 | Platform (`NX  ` or `OUNC`) |
+| 0x20 | 4 | Platform (`NX  ` or `Ounc`) |
 | 0x24 | 4 | Number of textures (N) |
 | 0x28 | 8 | Address of texture pointers (relocated) |
 | 0x30 | 8 | Address of [texture data](#texture-data-block) block (relocated) |
