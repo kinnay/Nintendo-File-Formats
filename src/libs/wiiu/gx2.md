@@ -316,7 +316,7 @@ This structure is only used internally and always cleared in files.
 | `0x820` | `GX2_SURFACE_FORMAT_FLOAT_R16_G16_B16_A16` |
 | `0x823` | `GX2_SURFACE_FORMAT_FLOAT_R32_G32_B32_A32` |
 
-An excellent description of BCn compression can be found [here](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression) and [here](https://www.reedbeta.com/blog/understanding-bcn-texture-compression-formats).
+An excellent description of BCn compression can be found [here](https://registry.khronos.org/DataFormat/specs/1.4/dataformat.1.4.html).
 
 ## GX2AAMode
 | Value | Description |
