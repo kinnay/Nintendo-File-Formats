@@ -53,7 +53,7 @@ The parameter type determines how the 4 byte parameter data will be parsed by th
 | 3 | `u8`, `u8`, `u16` | 
 | 4 | `u8`, `u8`, `u8`, `u8` | 
 | 5 | `str` (offset from start of block to string in [string table](#string-table)) |
-| 6 | `u32` | 
+| 6 | `enum` (index into a set list of items defined by the game) | 
 
 ### Message Node
 | Offset | Size | Description |
